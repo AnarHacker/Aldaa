@@ -1,11 +1,17 @@
 let libs,sqlite;
 const rawFetch=self.fetch.bind(self);
+let downloaded=0;
 self.fetch=async(input,opts)=>{
  const url=String(input);
  if(!/\/(llvm\.core\.wasm|llvm-resources\.tar)$/.test(url))return rawFetch(input,opts);
  const res=await rawFetch(url+'.pack');
  if(!res.ok)throw Error('Compiler download failed. Refresh and try again.');
- return new Response(res.body.pipeThrough(new DecompressionStream('gzip')),{headers:{'Content-Type':url.endsWith('wasm')?'application/wasm':'application/octet-stream'}})
+ const meter=new TransformStream({transform(chunk,ctl){
+  downloaded+=chunk.length;
+  if(location.search)postMessage({progress:downloaded});
+  ctl.enqueue(chunk)
+ }});
+ return new Response(res.body.pipeThrough(meter).pipeThrough(new DecompressionStream('gzip')),{headers:{'Content-Type':url.endsWith('wasm')?'application/wasm':'application/octet-stream'}})
 };
 async function clang(code,cpp){
  const {runClang}=await import('./bundle.js');

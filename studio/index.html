@@ -66,13 +66,15 @@ $('run').onclick=async()=>{
  const name=code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"/g,' ').match(/\bpublic\s+(?:(?:final|abstract|sealed|strictfp)\s+)*(?:class|interface|enum|record)\s+([\p{L}_$][\p{L}\p{N}_$]*)/u)?.[1]||'Main';
  if(current!==engine||!worker){
  worker?.terminate();current=engine;
- worker=new Worker(type==='Java'?'java.js':'check.js');
+ worker=new Worker(type==='Java'?'java.js':'check.js?v=2');
  $('issues').textContent='Loading '+type+' tools… '+(engine==='C'?'The first download may take a minute.':'');
  }
  const stop=msg=>{clearTimeout(timer);worker?.terminate();worker=null;reject(Error(msg))};
- const timer=setTimeout(()=>stop('Time limit reached.'),engine==='C'?110000:50000);
+ const timer=setTimeout(()=>stop('Time limit reached.'),engine==='C'?360000:type==='SQL'?60000:180000);
  worker.onerror=e=>stop(e.message||'Unable to start compiler');
- worker.onmessage=e=>{clearTimeout(timer);if(e.data.failure||type==='SQL'){worker.terminate();worker=null}resolve(e.data)};
+ worker.onmessage=e=>{
+ if(e.data.progress){if(stamp===rev)$('issues').textContent='Loading Clang · '+(e.data.progress/1000000).toFixed(1)+' / 27 MB';return}
+ clearTimeout(timer);if(e.data.failure||type==='SQL'){worker.terminate();worker=null}resolve(e.data)};
  worker.postMessage({lang:type,code,name})
  });
  if(stamp!==rev)return;if(data.failure)throw Error(data.failure);report(data.issues)}
