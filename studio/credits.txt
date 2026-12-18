@@ -1,0 +1,20 @@
+Aldaa Studio · Browser compiler credits
+The original editor, glue code, checks, bilingual guidance and project text were generated with OpenAI Codex. No AI inference service receives your code.
+
+Java · @live-codes/java-wasm 0.1.0
+https://github.com/live-codes/java
+The included worker was adapted to stop after javac and to choose a source filename. Compiler and class libraries are unmodified. See java-LICENSE and java-THIRD-PARTY-NOTICES.md for OpenJDK source, GPLv2 with Classpath Exception and TeaVM notices.
+
+C and C++ · @yowasp/clang 22.0.0-git20695-13 by Catherine and YoWASP contributors
+https://github.com/YoWASP/clang
+https://github.com/llvm/llvm-project
+https://github.com/WebAssembly/wasi-libc
+Unmodified browser bundle and compiler resources. The two largest files are gzip packed for download. See clang-LICENSE.txt, llvm-LICENSE.txt and wasi-LICENSE.txt.
+
+JavaScript · TypeScript 5.9.3 by Microsoft
+https://github.com/microsoft/TypeScript
+Standard declarations are bundled as JSON. See typescript-LICENSE.txt and typescript-NOTICES.txt.
+
+SQL · sql.js 1.17.0
+https://github.com/sql-js/sql.js
+See sqlite-LICENSE.

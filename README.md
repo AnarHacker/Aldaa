@@ -1,3 +1,17 @@
+# Aldaa · Code errors in Mongolian
+
+[Check a complete source file](https://anarhacker.github.io/Aldaa/studio/) or [open the offline lessons](https://anarhacker.github.io/Aldaa/).
+
+## Studio
+
+Choose Java, C, C++, JavaScript or SQLite. Paste one file or open it from disk, then press Ctrl+Enter. Click a diagnostic to select its line. Correct the code and check again.
+
+The editor loads a browser compiler on demand. The C and C++ download is about 27 MB. Source stays in a browser worker. Java uses WebAssembly javac with a limited standard library. Clang checks C17 and C++17 for a WebAssembly target. TypeScript checkJs analyzes browser JavaScript. These checks do not run your program. SQLite prepares queries and runs schema changes and writes against a temporary database. Include the schema in the script. SQL stops at the first failure and locations are estimates.
+
+Use a current desktop browser with WasmGC support. The limit is one file of 100,000 characters. External project dependencies, linking and runtime correctness are outside the checker. Common errors have bilingual guidance. Other messages appear as the tool reports them. The online editor requires a connection for compiler assets. The original lesson file below can still be used offline.
+
+An automated Edge walkthrough checked an erroneous program and a corrected version in each language, including selecting the reported line. OpenAI Codex generated the Studio integration, interface, tests, text and guidance. [Tools and notices](studio/credits.txt).
+
 ## One missing letter, five ways to get stuck
 
 A student writes `score` on one line and `scor` on the next. Java says `cannot find symbol`. C and C++ may say `use of undeclared identifier`. JavaScript says the name is not defined. In SQL, a similar typo might be a missing column.

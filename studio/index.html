@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline' 'unsafe-eval';style-src 'self' 'unsafe-inline';connect-src 'self';object-src 'none';base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aldaa Studio · Full file check</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f6ee;color:#142539;font:16px/1.5 "Segoe UI",sans-serif;max-width:1420px;margin:auto;padding:2vw}header,nav,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.bar{justify-content:space-between}header{padding-bottom:18px;border-bottom:1px solid #bdc9c3}strong{font-size:24px;letter-spacing:-1px}i{background:#ffcd53;border-radius:10px;padding:6px;font:bold 19px monospace}small{color:#236556;font-weight:700}h1{font-size:clamp(24px,3vw,39px);letter-spacing:-1px;margin:18px 0 4px}button,select,label{font:600 15px inherit;font-family:inherit;font-weight:600;font-size:15px;padding:11px 15px;border-radius:10px;border:1px solid #bbc9c5;background:white;cursor:pointer;color:inherit}nav{margin:16px 0}#run{background:#ffcd53;border-color:#d5a22b;margin-left:auto}button:hover,label:hover{box-shadow:0 0 0 2px #378577}button:disabled{opacity:.5}main{display:grid;grid-template-columns:1.45fr 1fr;gap:17px}section,aside{border-radius:18px;min-width:0;overflow:hidden}section{background:#142539;color:#f2f7ff}aside{background:white;padding:20px;border:1px solid #d6ded9;max-height:67vh;overflow:auto}.bar{padding:14px 19px;background:#20364d;font-size:14px}.editor{display:flex;padding:15px 0}textarea,#nums,pre{font:16px/24px Consolas,monospace;tab-size:4}textarea,#nums{height:54vh;border:none;color:inherit;background:none;padding:0 12px;white-space:pre;margin:0}#nums{color:#94b2c7;text-align:right;overflow:hidden;min-width:52px;border-right:1px solid #47617a}textarea{width:100%;resize:none;outline-offset:-2px}textarea::selection{background:#ffcf54;color:#152333}h2{margin:0 0 8px;font-size:21px}.item{margin:14px 0;border-top:1px solid #d6ded9;padding-top:15px;overflow-wrap:anywhere}.item button{color:#9b3122;background:#ffede5;border:none;padding:6px 10px}.item pre{white-space:pre-wrap;background:#f4f6f5;padding:10px;border-radius:8px;margin:10px 0}p{margin:7px 0}footer,#guide{color:#465d66}footer{margin:16px 0}#status{color:#146754}#status.bad{color:#a43722}#status.busy{color:#49578a}@media(max-width:790px){main{grid-template-columns:1fr}textarea,#nums{height:38vh}aside{max-height:none}body{padding:14px}#run{margin:0}}
+</style>
+<header><a href="../">← Aldaa lessons</a><strong><i>&lt;!</i> Aldaa Studio</strong><small>● In your browser · Код илгээхгүй</small></header>
+<h1>Кодоо шалгая · Check a full file</h1>
+<div id="guide"></div>
+<nav><select id="lang" aria-label="Language"></select><button id="open">Open file</button><input type=file id="file" hidden accept=".java,.c,.cpp,.cc,.cxx,.js,.sql,.txt"><button id="example">Example</button><button id="clear">Clear</button><button id="run">Шалгах · Check code →</button></nav>
+<main><section><div class="bar"><b id="tool"></b><span id="pos"></span></div><div class="editor"><pre id="nums" aria-hidden="true"></pre><textarea id="src" aria-label="Source code" wrap="off" spellcheck="false" autocapitalize="off" placeholder="Paste your full program here…"></textarea></div></section>
+<aside><small>АЛДААНЫ ТАЙЛБАР · DIAGNOSTICS</small><h2 role=status id="status"></h2><div id="issues"></div></aside></main>
+<footer><a href="credits.txt">Compiler credits</a> · Ctrl + Enter to check · One file at a time · 100,000 characters max. First check downloads the selected engine. C and C++ need about 30 MB and work best on desktop. No upload to a remote service. A clean check cannot guarantee correct output or catch every runtime bug. Save your work separately before closing.</footer>
+<script>
+const $=id=>document.getElementById(id),src=$('src'),lang=$('lang');
+const modes={
+ Java:['javac · WebAssembly','Paste a complete Java source file. Uses a subset of the standard library. Requires a recent browser with WasmGC.','public class Main {\n    public static void main(String[] args) {\n        int score = "8";\n        System.out.println(scor);\n    }\n}'],
+ C:['Clang · C17','One C source file with standard headers. WebAssembly target. Syntax and type checks only.','#include <stdio.h>\nint main(void) {\n    int total = 3;\n    printf("%d", totla);\n    return 0;\n}'],
+ 'C++':['Clang · C++17','One C++ file with standard headers. WebAssembly target. No linking or execution.','#include <iostream>\nint main() {\n    int price = 8;\n    std::cout << pric;\n}'],
+ JavaScript:['TypeScript · checkJs','Browser JavaScript with ES2022 types. No external packages or runtime execution.','const score = 8;\nscore = 10;\nconsole.log(scor);'],
+ SQL:['SQLite · In memory','Include CREATE TABLE first. Each check starts empty. SQL writes run in temporary memory. SELECT statements are prepared. Stops at the first error.','CREATE TABLE students(id INTEGER PRIMARY KEY, name TEXT);\nINSERT INTO students VALUES (1, \'Anar\');\nSELECT nam FROM students;']
+};
+const hints=[
+ [/cannot find symbol|undeclared identifier|cannot find name|no such (table|column)/i,'Нэрийг зарласан эсэх, үсгийн алдаа болон хамрах хүрээг шалгаарай.','Compare this name with its declaration, including capitalization.'],
+ [/incompatible|convert|assignable|invalid operands|invalid conversion|no matching|cannot initialize/i,'Өгөгдлийн төрлүүд тохирохгүй байна.','Compare the expected type with the supplied type. Check for numbers in quotes.'],
+ [/expected|syntax error|incomplete input|unterminated|unclosed/i,'Энэ болон өмнөх мөрийн хаалт, хашилт, цэгтэй таслалыг шалгаарай.','Check punctuation here and on the preceding line.'],
+ [/constant|read.only|not assignable/i,'Тогтмол утгыг өөрчлөх гэж байна.','Check whether the value should be mutable.'],
+ [/already defined|redefinition|duplicate|redeclare|already exists|unique constraint/i,'Давхардсан нэр эсвэл утгыг шалгаарай.','Look for an earlier definition or duplicate key.'],
+ [/unused/i,'Ашиглаагүй нэр байна.','Remove it if it is unnecessary or check where it should be used.']];
+for(const k of Object.keys(modes))lang.add(new Option(k,k));
+let worker,current;let rev=0;const drafts={};
+function position(){let a=src.value.slice(0,src.selectionStart).split('\n');$('pos').textContent='Ln '+a.length+'  ·  Col '+(a.at(-1).length+1)}
+function edit(){
+ rev++;drafts[lang.value]=src.value;let m=modes[lang.value];$('tool').textContent=m[0];$('guide').textContent=m[1];$('nums').textContent=src.value.split('\n').map((_,i)=>i+1).join('\n');position();
+ $('status').className='';$('status').textContent='Ready to check';$('issues').textContent='Paste your code or try the example. Click a diagnostic to select its line.';sync()
+}
+function sync(){$('nums').scrollTop=src.scrollTop}
+src.onscroll=sync;src.oninput=edit;src.onkeyup=src.onclick=position;
+lang.onchange=()=>{src.value=drafts[lang.value]??modes[lang.value][2];edit()};
+function replace(code){if(src.value&&src.value!==modes[lang.value][2]&&!confirm('Replace the code in this editor?'))return;src.value=code;edit();src.focus()}
+$('example').onclick=()=>replace(modes[lang.value][2]);$('clear').onclick=()=>replace('');
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>400000)return alert('File too large');let kind=({java:'Java',c:'C',cpp:'C++',cc:'C++',cxx:'C++',sql:'SQL',js:'JavaScript'})[f.name.split('.').pop().toLowerCase()];if(Object.hasOwn(modes,kind)&&kind!==lang.value){lang.value=kind;lang.onchange()}replace(await f.text())};
+function jump(line,col){let rows=src.value.split('\n'),start=rows.slice(0,line-1).reduce((a,v)=>a+v.length+1,0);src.focus();src.setSelectionRange(start,start+rows[line-1].length);src.scrollTop=Math.max(0,(line-4)*24);src.scrollLeft=Math.max(0,((col||1)-10)*9);position();sync()}
+function add(parent,tag,text){let n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+function report(issues){
+ let n=issues.filter(i=>i.level==='error').length;
+ $('status').className=n?'bad':'';$('status').textContent=issues.length?n+(n===1?' error':' errors')+' · '+issues.filter(i=>i.level==='warning').length+(issues.filter(i=>i.level==='warning').length===1?' warning':' warnings'):'Алдаа илрээгүй · No issues reported';
+ $('issues').replaceChildren();
+ if(!issues.length)$('issues').textContent='These checks passed. Test the program with real inputs to verify its behavior.';
+ let rows=src.value.split('\n');
+ for(const {line,col,level,message} of issues){
+ let box=add($('issues'),'div','');box.className='item';
+ if(line&&rows[line-1]!==undefined){add(box,'button',level+' · Line '+line+(col?' · Col '+col:'')+' ↗').onclick=()=>jump(line,col);let row=rows[line-1],start=Math.max(0,(col||1)-50);add(box,'pre',row.slice(start,start+125)+(col?'\n'+row.slice(start,col-1).replace(/[^\t]/g,' ')+'^':''))}
+ add(box,'b',message);
+ let hint=hints.find(x=>x[0].test(message));
+ if(hint){add(box,'p',hint[1]);add(box,'p',hint[2])}else add(box,'p','Дээрх мэдээллийг шалгаарай. See the original diagnostic above.')
+ }}
+$('run').onclick=async()=>{
+ if(!src.value.trim()){src.focus();$('status').textContent='Paste code first';return}
+ const stamp=rev;$('run').disabled=true;$('status').className='busy';$('status').textContent='Checking…';$('issues').replaceChildren();
+ try{
+ const code=src.value;
+ if(code.length>100000)throw Error('File exceeds 100,000 characters.');
+ const data=await new Promise((resolve,reject)=>{
+ const type=lang.value;
+ const engine=type==='C++'?'C':type;
+ const name=code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"/g,' ').match(/\bpublic\s+(?:(?:final|abstract|sealed|strictfp)\s+)*(?:class|interface|enum|record)\s+([\p{L}_$][\p{L}\p{N}_$]*)/u)?.[1]||'Main';
+ if(current!==engine||!worker){
+ worker?.terminate();current=engine;
+ worker=new Worker(type==='Java'?'java.js':'check.js');
+ $('issues').textContent='Loading '+type+' tools… '+(engine==='C'?'The first download may take a minute.':'');
+ }
+ const stop=msg=>{clearTimeout(timer);worker?.terminate();worker=null;reject(Error(msg))};
+ const timer=setTimeout(()=>stop('Time limit reached.'),engine==='C'?110000:50000);
+ worker.onerror=e=>stop(e.message||'Unable to start compiler');
+ worker.onmessage=e=>{clearTimeout(timer);if(e.data.failure||type==='SQL'){worker.terminate();worker=null}resolve(e.data)};
+ worker.postMessage({lang:type,code,name})
+ });
+ if(stamp!==rev)return;if(data.failure)throw Error(data.failure);report(data.issues)}
+ catch(e){if(stamp===rev){$('status').className='bad';$('status').textContent='Check incomplete';$('issues').textContent=e.message+' · Check your connection and use a recent desktop browser.'}}
+ finally{$('run').disabled=false}
+};
+src.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('run').click()}};
+lang.onchange();
+</script></html>
+
