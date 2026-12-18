@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'"><title>Aldaa • Code errors in Mongolian</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f0;color:#172639;font:17px/1.5 "Segoe UI",sans-serif}main,header{max-width:1120px;margin:auto;padding:0 28px}header,.line,.tools,.tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.line{justify-content:space-between}header{padding-block:18px;border-bottom:1px solid #c9cfcf}.brand{font-size:28px;font-weight:800;letter-spacing:-1px}.logo{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#ffce54;transform:rotate(-6deg);font:bold 24px monospace;margin-right:10px}.tools{font-size:15px}.dot{color:#006552;font-weight:600}h1{font-size:clamp(30px,4vw,54px);letter-spacing:-.045em;line-height:1.12;margin:28px 0 9px}h2{margin:8px 0;font-size:24px;line-height:1.25}p{margin:8px 0 14px}button,select{font:inherit;font-weight:600;color:inherit;cursor:pointer;border:1px solid #bbc6cf;border-radius:11px;padding:9px 14px;background:white;min-height:44px}button:hover,select:hover{border-color:#1044c7;background:#edf2ff}button[aria-pressed=true],.primary{background:#1946c4;color:white;border-color:#1946c4}.primary:hover{background:#113288}button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:4px solid #cf5d00;outline-offset:3px}.tabs{margin:17px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.panel,article{border-radius:21px;padding:24px;min-width:0}.panel{background:#15273c;color:#fff}article{border:1px solid #d1d7dd;background:white}small,.label{font-size:.82em;font-weight:700;color:#2149b4;letter-spacing:.045em}.panel small{color:#ffd568}.panel button{background:#28425d;color:white;border-color:#647990}.panel button:hover{background:#375678}.panel .run{background:#ffcf58;border-color:#ffcf58;color:#15273c}.panel select{width:100%;margin:12px 0;background:#253e59;color:white;border:1px solid #7288a0}textarea,pre,code{font:1em/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}textarea,pre{width:100%;margin:4px 0 12px;display:block;border-radius:12px;padding:15px;border:1px solid #58738c;color:#f1f6ff;background:#0c1b2b}textarea{resize:vertical;height:166px}summary{cursor:pointer;font-weight:650;color:#1946c4}.english{color:#445469}details{border-top:1px solid #d6dbe2;padding:14px 0}.hint{background:#fff4ce;padding:12px;border-radius:10px}.question{font-size:1.06em;font-weight:600}footer{margin:18px 0;color:#45586a;font-size:.88em}#answers{display:grid;gap:9px}#answers button{font:1em/1.4 Consolas,monospace;overflow-wrap:anywhere;text-align:left}#answers button.good{background:#d6f7e9;border-color:#006047}#answers button.bad{background:#ffefda;border-color:#a05200}.big{font-size:21px}.progress{margin-left:auto;color:#365063;font-weight:600;font-size:.9em}#feedback{font-weight:600}.muted{font-size:.9em;color:#c6d9e9}.mn{font-weight:600}.example{color:#34545e}button[hidden],[hidden]{display:none!important}@media(max-width:820px){.grid{grid-template-columns:1fr}main,header{padding-inline:16px}.panel,article{padding:17px}.progress{margin-left:0}.tabs button{flex:1}h1{margin-top:18px}.tools{gap:6px}.tools button{padding:6px 9px}header{padding-block:10px}select{min-width:0;max-width:100%}body{font-size:16px}}@media(forced-colors:active){button[aria-pressed=true]{outline:3px solid}}
+.panel .run:hover{background:#ffe39a;color:#0c1b2b} .tools select{max-width:100%} .panel select{max-width:100%} .panel{overflow-wrap:anywhere} button:focus-visible{outline-offset:2px} </style>
+<header><div class="brand"><span class="logo" aria-hidden="true">&lt;!</span>Aldaa</div><div class="tools"><span class="dot">● Offline</span><select id="lang" aria-label="Language and tool / Хэл"></select><button id="size" aria-pressed="false">A+ <span lang="mn">Томруулах</span></button></div></header>
+<main><h1 lang="mn">Алдаагаа ойлгоё.</h1><div class="example">Read the error in Mongolian. Learn the English clue. Fix a new example.</div>
+<div class="tabs"><button id="learn" aria-pressed="true">01 &nbsp; Тайлбар · Learn</button><button id="practice" aria-pressed="false">02 &nbsp; Дасгал · Practice</button><span class="progress" id="progress"></span></div>
+<div class="grid" id="study">
+<section class="panel"><label for="examples"><small>ЖИШЭЭ · EXAMPLES</small></label><select id="examples"></select>
+<label for="msg">Алдааны мэдээлэл · Paste an error</label>
+<textarea id="msg" spellcheck="false" autocapitalize="off"></textarea>
+<div class="line"><button id="clear">Арилгах · Clear</button><button class="run" id="go">Тайлбарлах · Explain →</button></div></section>
+<article aria-live="polite" aria-atomic="true"><small id="where"></small><h2 id="title"></h2><p class="mn" id="mn" lang="mn"></p><p class="english" id="en"></p><details id="more"><summary>Санамж · Show hint</summary><div class="hint" id="hint"></div></details><button class="primary" id="try">Өөрөө оролдох · Try a new example →</button></article></div>
+<div class="grid" id="quiz" hidden><section class="panel"><small id="step"></small><h2 lang="mn">Аль мөр зөв бэ?</h2><p>Choose the replacement for the marked line.</p><pre id="task"></pre><div id="clue" class="muted"></div></section>
+<article><small>ӨӨРИЙГӨӨ СОРИОРОЙ · SELF-CHECK</small><p id="prompt" class="question" lang="mn"></p><div id="answers"></div><p id="feedback" aria-live="polite"></p><button class="primary" hidden id="next">Дараах · Next →</button></article></div>
+<footer>Offline · Код илгээхгүй. Зөвхөн эхний алдааг шалгана.<br>No uploads or code execution. Select your tool above. English diagnostics only. SQL sample table: students(id, name). IDs 1 and 2 exist. Practice progress lasts until you reload.</footer></main>
+<script>
+const cases=[
+["Name","cannot find symbol","int score = 8;\nSystem.out.println(scor);","Java энэ нэрийг таньсангүй. Нэрээ зөв бичсэн үү?","A symbol is a name, such as a variable. Check spelling, capitalization and where it was declared.","Нэр бүрийг зарласан нэртэй нь тулгаарай. Compare scor with score.","int total = 2;","System.out.println(Total);","total хувьсагчийн утгыг хэвлээрэй.",["System.out.println(Total);","System.out.println(total);","System.out.println(totals);"],1,"Java том, жижиг үсгийг ялгадаг. Names are case-sensitive."],
+["Semicolon","';' expected","int score = 8","Java цэгтэй таслал (;) хүлээж байна. Өмнөх мөрийг бас шалгаарай.","Expected means a token is missing. Check the end of the statement.","Утга оноосон мөр хэрхэн төгсөх вэ? Example: int score = 8;","","int count = 3","Тоог хадгалах мөрийг гүйцээгээрэй.",["int count = 3:","int count = 3,","int count = 3;"],2,"Энэ мөр ; тэмдгээр төгсөнө. End the declaration with a semicolon."],
+["Type","incompatible types","int score = \"8\";","Өгөгдлийн төрөл таарахгүй байна. Ямар төрөл хэрэгтэй вэ?","Compare the type you gave Java with the type the variable expects.","8 бол бүхэл тоо. \"8\" бол текст. Quotation marks make a string.","","int age = \"17\";","17-г бүхэл тоогоор хадгалаарай.",["int age = 17;","int age = \"17\";","int age = true;"],0,"17 бол бүхэл тоо. An int holds a whole number."],
+["String","unclosed string literal","String city = \"UB;","Текстийн төгсгөлд давхар хашилт дутуу байна.","A string literal starts and ends with double quotes.","Хашилтаа ; тэмдгийн өмнө хаагаарай. Close the text before the semicolon.","","String team = \"Blue;","Blue гэсэн текстийг хадгалаарай.",["String team = 'Blue';","String team = \"Blue\";","String team = Blue;"],1,"Текстийг давхар хашилтад бичнэ. Double quotes enclose a string."],
+["Duplicate","is already defined","int n = 1;\nint n = 2;","Ижил нэртэй хувьсагчийг дахин зарласан байна.","A variable with that name was already declared in this scope.","Утгыг нь солих бол төрлийг дахин бичихгүй. Assign a new value without declaring again.","int n = 1;","int n = 5;","Өмнөх n-ийн утгыг 5 болгоорой.",["int n = 5;","n == 5;","n = 5;"],2,"= тэмдэг утга онооно. Assignment reuses the existing variable."],
+["Initialization","might not have been initialized","int x;\nSystem.out.println(x);","Хувьсагчийг ашиглахаас өмнө утга оноогоогүй байж магадгүй.","A local variable needs a value on every path before it is read.","Зарлахдаа утга оноож болно. Try int x = 0;","","int points;","points хувьсагчийг тэгээс эхлүүлээрэй.",["int points = 0;","int points;","int points = points;"],0,"Эхний утга хэрэгтэй. Set a starting value before reading.","System.out.println(points);"]
+];
+function diagnose(raw){
+const line=raw.split(/\r?\n/).find(s=>/\berror:\s*/i.test(s))||raw.trim().split(/\r?\n/)[0];
+const message=line.replace(/^.*?\berror:\s*/i,'').trim();
+let index=cases.findIndex((c,i)=>i===4?/^variable .+ is already defined in /.test(message):i===5?/^variable .+ might not have been initialized$/.test(message):message===c[1]||message.startsWith(c[1]+':'));
+return {index,line:line.match(/:(\d+):\s*error:/i)?.[1]||''}
+}
+const shared=[
+["Name","undeclared identifier","int score = 8;\nreturn scor;","Энэ нэрийг зарлаагүй байна. Үсэг бүрийг шалгаарай.","The compiler cannot see a declaration for this exact name.","score ба scor гэсэн хоёр нэрийг харьцуулаарай. Check the final letter.","int total = 4;","return Total;","total хувьсагчийн утгыг буцаагаарай.",["return TOTAL;","return total;","return Total;"],1,"Нэрийг яг адил бичнэ. Names are case-sensitive."],
+["Semicolon","expected ';' after expression","int x = 0;\nx = 7","Илэрхийллийн дараа цэгтэй таслал дутуу байна.","The expression needs a semicolon at the end.","Мөрийн төгсгөлийг шалгаарай. Example: x = 7;","int a = 0;","a = 2","Утга оноосон мөрийг дуусгаарай.",["a = 2","a = 2:","a = 2;"],2,"Цэгтэй таслал хэрэгтэй. End this statement with a semicolon."],
+["Expression","expected expression","int count = ;","Утга эсвэл илэрхийлэл дутуу байна.","The assignment needs a value on the right.","Тэнцүүгийн тэмдгийн ард юу байх вэ? Put a value after the equals sign.","","int sum = ;","sum хувьсагчийг 0-ээр эхлүүлээрэй.",["int sum = 0;","int sum = ;","int sum = +;"],0,"0 нь утга мөн. Zero is a valid initial value."],
+["Duplicate","redefinition of","int n = 1;\nint n = 2;","Нэг нэрийг давхар зарласан байна.","A second declaration duplicates a name in the same scope.","Утгыг нь л сольж болно. Reassign the existing variable.","int a = 2;","int a = 6;","a хувьсагчийн утгыг 6 болгоорой.",["int a = 6;","a = 6;","a = ;"],1,"Төрлийг дахин бичихгүй. Assign without redeclaring."]
+];
+const sql=[
+["Table","no such table","SELECT * FROM stadents;","Ийм хүснэгт олдсонгүй.","SQLite cannot find this table in the connected database.","Хүснэгтийн нэрийг шалгаарай. Compare stadents with students.","-- students(id, name)","SELECT * FROM student;","Бүх сурагчийг сонгоорой.",["SELECT * FROM student;","SELECT * FROM students;","SELECT * FROM StudentsList;"],1,"Хүснэгтийн нэр students. Check the table name after FROM."],
+["Column","no such column","SELECT nam FROM students;","Ийм багана олдсонгүй.","Check the column spelling and which table is in scope.","Баганын нэр name мөн үү? Compare nam and name.","-- students(id, name)","SELECT names FROM students;","Сурагчдын нэрийг сонгоорой.",["SELECT name FROM students;","SELECT names FROM students;","SELECT first FROM students;"],0,"Баганын нэр name. Of these choices, only name is a column."],
+["Syntax","syntax error","SELEC name FROM students;","SQL бичлэгийн дүрэм зөрчигдсөн байна.","Check the keyword or punctuation near the marked token.","SELECT гэж бүтэн бичсэн үү? Check each keyword.","-- students(id, name)","SELECT FROM students;","Бүх баганыг сонгоорой.",["SELECT FROM students;","SELEC * FROM students;","SELECT * FROM students;"],2,"Од нь бүх баганыг сонгоно. A star selects all columns."],
+["Unique key","UNIQUE constraint failed","INSERT INTO students VALUES (1, 'Nara');","Давхцах ёсгүй утга давхардсан байна.","This value is already in a column that must be unique.","id давтагдсан эсэхийг шалгаарай. The sample already has id 1.","-- students(id PRIMARY KEY, name)\n-- IDs in use: 1, 2","INSERT INTO students VALUES (2,'A');","Давхцахгүй дугаар сонгоорой.",["INSERT INTO students VALUES (2,'A');","INSERT INTO students VALUES (3,'A');","INSERT INTO students VALUES (1,'A');"],1,"3 дугаар чөлөөтэй. The sample has no row with id 3."]
+];
+const js=[
+["Name","is not defined","const score = 8;\nscor + 1;","Энэ нэр тодорхойлогдоогүй байна.","JavaScript cannot find the name in the current scope.","Том жижиг үсгийг шалгаарай. Compare score with scor.","const total = 4;","Total + 1;","total дээр нэгийг нэмээрэй.",["Total + 1;","total + 1;","TOTAL + 1;"],1,"Нэр зөрсөн байна. JavaScript names are case-sensitive."],
+["Constant","Assignment to constant variable","const n = 1;\nn = 2;","Тогтмол хувьсагчид дахин утга оноож болохгүй.","A const binding cannot be reassigned.","Утгыг өөрчлөх бол let ашиглаарай. Use let for reassignment.","","const x = 0;","Дараагийн мөрөнд x-ийн утгыг өөрчлөх боломжтой болгоорой.",["let x = 0;","const x = 0;","let x = ;"],0,"let ашиглана. A let binding allows reassignment.","x = 4;"],
+["Function","is not a function","const count = 3;\ncount();","Функц биш утгыг дуудсан байна.","Parentheses try to call a value as a function.","Тоо бол функц биш. A number cannot be called.","const points = 6;","points();","Оноон дээр нэг нэмээрэй.",["points() + 1;","points(1);","points + 1;"],2,"Тоог шууд ашиглана. Use the number directly."],
+["Duplicate","has already been declared","let x = 1;\nlet x = 2;","Нэрийг өмнө нь зарласан байна.","Two declarations use the same name in one scope.","let-ийг дахин бичих шаардлагагүй. Reuse the binding.","let a = 1;","let a = 4;","a-ийн утгыг 4 болгоорой.",["const a = 4;","a = 4;","let a = 4;"],1,"Дахин зарлахгүй. Assign to the existing variable."]
+];
+const tools=['Java · javac','C · Clang','C++ · Clang','SQL · SQLite','JS · JavaScript V8'];
+const groups=[cases,shared,shared.map((c,i)=>i===0?[...c.slice(0,2),'int price = 8;\nreturn pric;',c[3],c[4],'price ба pric гэсэн нэрийг харьцуулаарай. Compare the last letter.',...c.slice(6)]:c),sql,js];
+const samples=[['cannot find symbol',"';' expected",'incompatible types: String cannot be converted to int','unclosed string literal','variable n is already defined in method main(String[])','variable x might not have been initialized'],["use of undeclared identifier 'scor'","expected ';' after expression","expected expression","redefinition of 'n'"],["use of undeclared identifier 'pric'","expected ';' after expression","expected expression","redefinition of 'n'"],["no such table: stadents","no such column: nam",'near "SELEC": syntax error','UNIQUE constraint failed: students.id'],['ReferenceError: scor is not defined','TypeError: Assignment to constant variable.','TypeError: count is not a function',"SyntaxError: Identifier 'x' has already been declared"]];
+function detect(raw,g){
+if(!g)return diagnose(raw);
+const lines=raw.trim().split(/\r?\n/);
+const m=lines.find(x=>/\berror:|(?:Reference|Type|Syntax|Range|Eval|URI)Error:|SQLITE_(?:ERROR|CONSTRAINT)/i.test(x))||lines[0];
+const t=m.replace(/^.*?\berror:\s*/i,'').replace(/^.*?SQLITE_(?:ERROR|CONSTRAINT):\s*/,'').trim();
+const rules=g<3?[/^use of undeclared identifier /,/^expected ';' after expression/,/^expected expression$/,/^redefinition of '/]:g===3?[/^no such table:/i,/^no such column:/i,/^(near .+?: )?syntax error$/i,/^UNIQUE constraint failed:/i]:[/^ReferenceError: .+ is not defined$/,/^TypeError: Assignment to constant variable/,/^TypeError: .+ is not a function$/,/^SyntaxError: Identifier .+ has already been declared/];
+return {index:rules.findIndex(r=>r.test(t)),line:m.match(/:(\d+):\d+:\s*error:/)?.[1]||''}
+}
+
+const el=id=>document.getElementById(id),write=(id,s)=>el(id).textContent=s;
+let active=0, g=0, list=cases, scores=tools.map(()=>new Set()),done=scores[0];
+function show(){
+const {index,line}=detect(el('msg').value,g),c=list[index];
+if(c)active=index;
+write('where',line?'LINE '+line+' · '+line+'-р мөр':tools[g]);
+write('title',c?c[1]:'Тохирох тайлбар алга');
+write('mn',c?c[3]:'Жишээ сонгох эсвэл алдааны мөрийг оруулна уу.');
+write('en',c?c[4]:'No match yet. Paste an English error from the selected tool or choose a sample.');
+el('more').open=false;el('more').hidden=el('try').hidden=!c;write('hint',c?c[5]:'');
+}
+function load(i){el('examples').value=i;
+let prefix=g===0?'Main.java:'+(3+list[i][2].split('\n').length)+': error: ':g<3?'main.'+(g===1?'c':'cpp')+':'+(1+list[i][2].split('\n').length) + ':' + [8,6,13,5][i] + ': error: ':'';
+el('msg').value=prefix+samples[g][i]+'\n'+list[i][2];show()}
+tools.forEach((t,i)=>el('lang').add(new Option(t,i)));
+function switchTo(i){g=i;list=groups[g];done=scores[g];el('examples').replaceChildren();
+list.forEach((c,i)=>el('examples').add(new Option('0'+(i+1)+'   /   '+c[0]+'  ·  '+c[1],i)));
+el('examples').add(new Option('Өөрийн алдаа · Custom input','custom'));
+mode(false);load(0);progress()}
+el('lang').onchange=e=>switchTo(+e.target.value);
+el('examples').onchange=e=>e.target.value==='custom'?el('clear').click():load(+e.target.value);
+el('go').onclick=()=>{show();el('title').tabIndex=-1;el('title').focus()};el('clear').onclick=()=>{el('msg').value='';el('msg').oninput();el('msg').focus()};
+el('msg').oninput=()=>{el('examples').value='custom';show()};
+function progress(){write('progress',done.size+' / '+list.length+'  ·  Бодсон / Solved')}
+function mode(q){el('study').hidden=q;el('quiz').hidden=!q;el('learn').setAttribute('aria-pressed',!q);el('practice').setAttribute('aria-pressed',q);if(q)challenge()}
+function challenge(){
+const c=list[active];write('step',tools[g]+' / 0'+(active+1));write('task',[c[6],'→ '+c[7],c[12]].filter(Boolean).join('\n'));
+write('clue',c[1]);write('prompt',c[8]);write('feedback','');el('next').hidden=true;
+const a=el('answers');a.replaceChildren();
+c[9].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>{const ok=i===c[10];for(const x of a.children)x.className='';b.className=ok?'good':'bad';if(ok)done.add(active);progress();write('feedback',(ok?'Зөв! Correct. ':'Дахин оролдоорой. Try again. ')+c[11]);el('next').hidden=!ok;write('next',done.size===list.length?'Дахин эхлэх · Restart':'Дараах · Next →')};a.append(b)});
+a.firstChild.focus()
+}
+el('next').onclick=()=>{if(done.size===list.length){done.clear();active=0;progress()}else do{active=(active+1)%list.length}while(done.has(active));challenge()};
+el('try').onclick=el('practice').onclick=()=>mode(true);el('learn').onclick=()=>mode(false);
+el('size').onclick=e=>el('size').setAttribute('aria-pressed',document.body.classList.toggle('big'));
+switchTo(0);
+</script></html>
+

@@ -1,0 +1,28 @@
+## One missing letter, five ways to get stuck
+
+A student writes `score` on one line and `scor` on the next. Java says `cannot find symbol`. C and C++ may say `use of undeclared identifier`. JavaScript says the name is not defined. In SQL, a similar typo might be a missing column.
+
+The words change. The useful question stays much the same. **Where was this name defined, and does it match exactly?**
+
+## How Aldaa teaches that question
+
+Aldaa means “mistake” in Mongolian. Pick a tool, paste an English error or try a built-in example. Read a short explanation in Mongolian alongside the English terminology. Open a hint if needed.
+
+Then switch to a different example. In the Java exercise, the variable is now `total`, and the bug is a capital T. Choose a replacement line, get bilingual feedback and try again. The aim is to make the next error easier to understand without a translator.
+
+## Built for offline use
+
+One HTML file contains the interface, matching rules and exercises. No account, API key or network connection is needed. The app treats pasted text as data. It never executes or uploads it. Practice progress stays in memory until reload.
+
+The five modes cover selected English diagnostics from Java (javac), C and C++ (Clang), SQL (SQLite) and JavaScript (V8). The C and C++ lessons share four common patterns. When no rule matches, the app says so.
+
+## Evidence and limitations
+
+Checks against javac, Clang, SQLite and Node.js verified 22 sample errors and 66 practice choices across the five modes. Automated offline browser checks exercised all five modes at 360 and 1280 pixels wide. They covered example selection, practice answers, progress, retry, reset, a keyboard-opened hint, larger text and an unknown error. These are software checks. They do not measure student learning.
+
+The next test is to ask Mongolian-speaking beginners to debug a fresh example, explain the English clue in their own words and tell me which Mongolian phrases felt unclear. Translation quality and screen-reader usability still need human review.
+
+## Tools and disclosure
+
+HTML, CSS and JavaScript. OpenAI Codex generated the prototype, draft explanations, practice material, tests and project text. The demo uses recorded interface states and synthetic narration. No AI service runs inside Aldaa.
+
