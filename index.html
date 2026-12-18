@@ -7,10 +7,11 @@
 <div class="tabs"><button id="learn" aria-pressed="true">01 &nbsp; Тайлбар · Learn</button><button id="practice" aria-pressed="false">02 &nbsp; Дасгал · Practice</button><span class="progress" id="progress"></span></div>
 <div class="grid" id="study">
 <section class="panel"><label for="examples"><small>ЖИШЭЭ · EXAMPLES</small></label><select id="examples"></select>
-<label for="msg">Алдааны мэдээлэл · Paste an error</label>
+<label for="msg">Алдаа эсвэл код · Paste an error or a short snippet</label>
+<div id="guide" style="font-size:.95rem;margin:6px 0"></div>
 <textarea id="msg" spellcheck="false" autocapitalize="off"></textarea>
 <div class="line"><button id="clear">Арилгах · Clear</button><button class="run" id="go">Тайлбарлах · Explain →</button></div></section>
-<article aria-live="polite" aria-atomic="true"><small id="where"></small><h2 id="title"></h2><p class="mn" id="mn" lang="mn"></p><p class="english" id="en"></p><details id="more"><summary>Санамж · Show hint</summary><div class="hint" id="hint"></div></details><button class="primary" id="try">Өөрөө оролдох · Try a new example →</button></article></div>
+<article aria-live="polite" aria-atomic="true" style="overflow-wrap:anywhere"><small id="where"></small><h2 id="title"></h2><pre hidden id="fix" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><p class="mn" id="mn" lang="mn"></p><p class="english" id="en"></p><details id="more"><summary>Санамж · Show hint</summary><div class="hint" id="hint"></div></details><button class="primary" id="try">Өөрөө оролдох · Try a new example →</button></article></div>
 <div class="grid" id="quiz" hidden><section class="panel"><small id="step"></small><h2 lang="mn">Аль мөр зөв бэ?</h2><p>Choose the replacement for the marked line.</p><pre id="task"></pre><div id="clue" class="muted"></div></section>
 <article><small>ӨӨРИЙГӨӨ СОРИОРОЙ · SELF-CHECK</small><p id="prompt" class="question" lang="mn"></p><div id="answers"></div><p id="feedback" aria-live="polite"></p><button class="primary" hidden id="next">Дараах · Next →</button></article></div>
 <footer>Offline · Код илгээхгүй. Зөвхөн эхний алдааг шалгана.<br>No uploads or code execution. Select your tool above. English diagnostics only. SQL sample table: students(id, name). IDs 1 and 2 exist. Practice progress lasts until you reload.</footer></main>
@@ -61,14 +62,65 @@ return {index:rules.findIndex(r=>r.test(t)),line:m.match(/:(\d+):\d+:\s*error:/)
 
 const el=id=>document.getElementById(id),write=(id,s)=>el(id).textContent=s;
 let active=0, g=0, list=cases, scores=tools.map(()=>new Set()),done=scores[0];
+function similar(a,b){
+ if(a===b||Math.abs(a.length-b.length)>1)return false;
+ if(a.toLowerCase()===b.toLowerCase())return true;
+ if(a.length<b.length)return similar(b,a);
+ let i=0;while(a[i]===b[i])i++;
+ if(a.length!==b.length)return a.slice(i+1)===b.slice(i);
+ return a.slice(i+1)===b.slice(i+1)||
+ (a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))
+}
+function typo(raw,g,index){
+ if(!raw.trim()||raw.length>16000||index>0||g===3||index<0&&/error:/i.test(raw))return;
+ const diagnostic=g===0?/symbol:\s*variable\s+(\w+)/:g===4?/ReferenceError:\s*(\w+) is not defined/:/undeclared identifier ['‘](\w+)/;
+ const reported=raw.match(diagnostic)?.[1];
+ const mask=s=>s.replace(/[^\n]/g,' ');
+ const code=raw.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\x60[^\x60]*\x60/g,mask)
+ .replace(/^.*(?:error:|symbol:|location:|ReferenceError:|^\s*at\s).*$/gim,mask);
+ const decl=g===4?/\b(?:let|const|var)\s+([A-Za-z_]\w*)/g:/\b(?:int|double|float|long|short|char|String|boolean|bool|auto|var|string|byte)\s+([A-Za-z_]\w*)\b(?!\s*\()/g;
+ const names=new Set(Array.from(code.matchAll(decl),m=>m[1]));
+ if(!names.size&&!reported)return;
+ for(const m of code.matchAll(/\b[A-Za-z_]\w*\b/g)){
+  const word=m[0],pos=m.index,end=pos+word.length;
+  if(reported&&word!==reported||names.has(word)||/[.]/.test(code[pos-1])||/^\s*\(/.test(code.slice(end))||/^(int|double|float|long|short|char|String|boolean|bool|auto|var|string|byte|const|let|return|if|else|for|while|true|false|null|void|public|static|class|new|this|System|console|std|cout|cin|endl|include|using|namespace|unsigned|final|break|continue)$/.test(word))continue;
+  const candidates=[...names].filter(n=>similar(word,n));
+  if(!reported&&candidates.length!==1)continue;
+  const start=raw.lastIndexOf('\n',pos-1)+1,stop=raw.indexOf('\n',end);
+  const row=raw.slice(start,stop<0?raw.length:stop);
+  const name=candidates.length===1?candidates[0]:null;
+  return {word,name,row,num:raw.slice(0,start).split('\n').length,
+   fixed:name&&row.slice(0,pos-start)+name+row.slice(end-start)}
+ }
+ if(reported)return {word:reported}
+}
 function show(){
-const {index,line}=detect(el('msg').value,g),c=list[index];
+const raw=el('msg').value;
+let {index,line}=detect(raw,g);
+const hit=typo(raw,g,index);
+if(hit&&index<0){index=0;line=hit.num}
+const c=list[index];
+write('guide',g===3?'SQLite алдааны мөрийг оруулна уу. Paste the SQLite error message.':'Хувьсагчийг зарласан болон ашигласан мөрийг хамт оруулна уу. Include both the declaration and the line that uses it.');
+el('fix').hidden=!hit?.row;
+write('fix',hit?.row?'✗  '+hit.row.trim()+(hit.fixed?'\n→  '+hit.fixed.trim():''):'');
 if(c)active=index;
 write('where',line?'LINE '+line+' · '+line+'-р мөр':tools[g]);
 write('title',c?c[1]:'Тохирох тайлбар алга');
 write('mn',c?c[3]:'Жишээ сонгох эсвэл алдааны мөрийг оруулна уу.');
 write('en',c?c[4]:'No match yet. Paste an English error from the selected tool or choose a sample.');
 el('more').open=false;el('more').hidden=el('try').hidden=!c;write('hint',c?c[5]:'');
+if(hit){
+ write('title',hit.name?hit.word+' → '+hit.name:hit.word+' ?');
+ write('mn',hit.name?'“'+hit.word+'” гэж бичсэн байна. “'+hit.name+'” гэж бичих гэсэн үү?':'“'+hit.word+'” нэрийг шалгаарай. Зарласан мөрийг хамт оруулна уу.');
+ write('en',hit.name?'Possible typo. You used “'+hit.word+'”, but declared “'+hit.name+'”. Check the spelling and capitalization.':'The error names “'+hit.word+'”. Include its declaration to check for a close spelling.');
+ write('hint','Нэр нь зарласан хэлбэртэйгээ яг таарах ёстой. Check that the declaration is visible here. This is a spelling check, not a compiler.');
+}else if(el('examples').value==='custom'){
+ if(c)write('hint','Жишээ · Example only: '+c[5]);
+ else if(raw.trim()&&g!==3){
+ write('title','Тодорхойгүй · No clear match');
+ write('en','No supported error or clear variable typo found. This does not prove the code is correct. Paste the first English error and the relevant code.');
+ }
+}
 }
 function load(i){el('examples').value=i;
 let prefix=g===0?'Main.java:'+(3+list[i][2].split('\n').length)+': error: ':g<3?'main.'+(g===1?'c':'cpp')+':'+(1+list[i][2].split('\n').length) + ':' + [8,6,13,5][i] + ': error: ':'';

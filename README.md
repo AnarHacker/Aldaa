@@ -6,6 +6,15 @@ The words change. The useful question stays much the same. **Where was this name
 
 ## How Aldaa teaches that question
 
+For a quick check, select Java and paste both lines below.
+
+```java
+int score = 8;
+System.out.println(scor);
+```
+
+Aldaa suggests `scor → score` and shows the changed line. Short Java, C, C++ and JavaScript snippets can be checked for simple variable spelling differences. This heuristic uses common declarations and nearby spellings. It can miss mistakes or suggest unrelated names because it does not parse scopes or run the program. For SQL, paste the SQLite error message.
+
 Aldaa means “mistake” in Mongolian. Pick a tool, paste an English error or try a built-in example. Read a short explanation in Mongolian alongside the English terminology. Open a hint if needed.
 
 Then switch to a different example. In the Java exercise, the variable is now `total`, and the bug is a capital T. Choose a replacement line, get bilingual feedback and try again. The aim is to make the next error easier to understand without a translator.
